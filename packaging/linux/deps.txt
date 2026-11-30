@@ -14,6 +14,7 @@ git
 libde265-dev
 libgphoto2-dev
 liblcms2-dev
+libxkbcommon-x11-0
 patchelf
 pkg-config
 python3

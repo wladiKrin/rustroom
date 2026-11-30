@@ -148,7 +148,7 @@ Only what stays true after a milestone closes belongs here; each story is in `do
 - ⚠ Big data lives in `Catalog::library_dir` (`%LOCALAPPDATA%` on Windows, never Roaming). A package is built by its
   `packaging/<os>/` script (the release workflow only calls it); icons come from `rustroom.svg` via `render.py`; ⚠⚠ the installer's `AppId` never changes.
   ⚠⚠ The AppImage NEVER bundles the graphics stack (Vulkan, GL, Mesa, X, Wayland) — `packaging/linux/build.sh` stops on
-  any library in neither its bundle nor AppImage's `excludelist`; its `appimage` feature compiles libheif in, so
+  any library in neither its bundle nor AppImage's `excludelist`; ⚠ xkbcommon's keyboard libraries ARE bundled (no driver in them, and the `excludelist` does not count on them — the AppImage catalog's bare machine had none, 2026-11-30); its `appimage` feature compiles libheif in, so
   `--all-features` on Linux needs `cmake` and `libde265-dev` (CI's clippy has them).
   ⚠ The new-version check (piece 4) is the ONE request Rustroom makes unasked — only through `rustroom_app::update_check`,
   which uses nothing from the reply but a version; a build with `RUSTROOM_NO_UPDATE_CHECK` set compiles it off.
