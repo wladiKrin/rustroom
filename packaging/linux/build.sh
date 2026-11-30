@@ -94,8 +94,17 @@ cp "${io_files[@]}" "$iolibs/"
 [ -f "$camlibs/ptp2.so" ] && [ -f "$iolibs/usb1.so" ] || fail "no ptp2 camlib or usb1 iolib - libgphoto2's drivers are incomplete"
 
 # The libraries every Linux has — AppImage's list, pinned — and never the graphics stack: wgpu and winit load
-# Vulkan, GL, Wayland and xkbcommon at run time from the system (dlopen), so they are never NEEDED here; the check
-# after the walk makes sure of it.
+# Vulkan, GL and Wayland at run time from the system (dlopen), so they are never NEEDED here; the check after the walk
+# makes sure of it.
+# ⚠ xkbcommon is not the graphics stack: winit loads it the same way, but it is a keyboard-layout library with no
+# driver in it, and AppImage's list does not count on it — the AppImage catalog's test machine had no
+# libxkbcommon-x11, and Rustroom stopped before its window (2026-11-30). So it is bundled, put in place here for the
+# walk to bring what it needs (libxcb-xkb); the binary's $ORIGIN/../lib run path is where winit's dlopen finds it.
+for name in libxkbcommon.so.0 libxkbcommon-x11.so.0; do
+    path="$(ldconfig -p | awk -v n="$name" '$1 == n && /x86-64/ { print $NF; exit }')"
+    [ -n "$path" ] || fail "$name is not on this machine (deps.txt: libxkbcommon-x11-0)"
+    cp -L "$path" "$lib/$name" || fail "could not copy $path"
+done
 excluded="$(sed 's/#.*//' "$here/excludelist" | awk 'NF { print $1 }')" || fail "cannot read the excludelist"
 [ -n "$excluded" ] || fail "the excludelist is empty"
 is_excluded() { grep -qxF "$1" <<<"$excluded"; }
@@ -193,8 +202,10 @@ check_inside() {
 check_inside "$appdir" "$all"
 
 # ⚠⚠ Never the graphics stack: a bundled libvulkan or Mesa would load another machine's drivers wrongly or not at all.
+# The keyboard libraries above are the one exception, by name.
 for f in "$lib"/*; do
     case "$(basename "$f")" in
+        libxkbcommon.so.0 | libxkbcommon-x11.so.0 | libxcb-xkb.so.1) ;;
         libvulkan* | libGL* | libEGL* | libgbm* | libdrm* | libwayland* | libX* | libxcb* | libxkbcommon* | libglapi*)
             fail "the graphics stack must come from the system, not the AppImage: $(basename "$f")"
             ;;
@@ -289,6 +300,9 @@ for f in "$lib"/*.so*; do
         libltdl.so.*) pkg=libltdl7 ;;
         liblzma.so.*) pkg=liblzma5 ;;
         libxml2.so.*) pkg=libxml2 ;;
+        libxkbcommon.so.*) pkg=libxkbcommon0 ;;
+        libxkbcommon-x11.so.*) pkg=libxkbcommon-x11-0 ;;
+        libxcb-xkb.so.*) pkg=libxcb-xkb1 ;;
         *) fail "no licence text for $name" ;;
     esac
     notice "${name%%.so*}-copyright.txt" "/usr/share/doc/$pkg/copyright"

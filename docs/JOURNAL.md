@@ -193,6 +193,27 @@ measured, what it retracted, and which sabotages its tests failed to catch.
 - [Three bugs from the first hour of real use (2026-08-12), and the two interesting ones are mine](#three-bugs-from-the-first-hour-of-real-use-2026-08-12-and-the-two-interesting-ones-are-mine)
 - [Filmstrip fixes (2026-08-10) — a layout bug and a loading bug, reported together, unrelated underneath](#filmstrip-fixes-2026-08-10-a-layout-bug-and-a-loading-bug-reported-together-unrelated-underneath)
 
+### 2026-11-30 — The AppImage bundles xkbcommon (branch `appimage-xkbcommon`)
+
+- **Found by the AppImage catalog's test** (AppImage/appimage.github.io#12882, on `v0.1.1`): "Library
+  libxkbcommon-x11.so could not be loaded" — Rustroom quit before its window on the test's bare machine. winit loads
+  xkbcommon by `dlopen`, and `build.sh` had put it with the graphics stack, never bundled; but it holds no driver, and
+  AppImage's own `excludelist` (pinned) lists neither `libxkbcommon.so.0`, `libxkbcommon-x11.so.0` nor
+  `libxcb-xkb.so.1`. The author's call: bundle the three, release `v0.1.2`.
+- `build.sh` copies the two xkbcommon libraries into `usr/lib` before the walk (which brings `libxcb-xkb.so.1`); the
+  never-the-graphics-stack guard names the three as its one exception; their licence texts from Ubuntu's packages;
+  `deps.txt` gains `libxkbcommon-x11-0`. winit's `dlopen` finds them through the binary's `$ORIGIN/../lib` run path.
+- **Proven in a bare Ubuntu 22.04 container** (Xvfb, Mesa's software drivers, `libXcursor` and `libXi` — which the
+  catalog's machine evidently had, as it failed later — and no xkbcommon), no network: the old local build of 0.1.0
+  fails with the catalog's message word for word; the new one is still running after 20 s with a "Rustroom" window,
+  its welcome page drawn. ⚠ A first, barer container failed both one step earlier, at `libXcursor` — winit also opens
+  `libXcursor`, `libXi` and `libX11-xcb`, and the first two are not on the `excludelist` either; left to the system
+  (every X desktop has them), not bundled.
+- The catalog's other remark — "linux" in the file's name — is a warning only and is kept: the update information
+  looks for `Rustroom-*-linux-x86_64.AppImage.zsync`, so renaming would break in-place updates for 0.1.x.
+- Seen in passing, not fixed: on a fresh machine with no keyring service the status line says "Couldn't read your
+  Immich keys from your keyring — they are still there…", though there are none.
+
 ### 2026-11-24 — The push: no home path, the unpushed chain rebuilt; `PRIVACY.md`; the hand-off
 
 - ⚠⚠ **The pre-push scan found a home path in ONE commit** — the library-folder fix's journal entry quoted the folder
