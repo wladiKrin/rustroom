@@ -11,7 +11,7 @@ body:
     attributes:
       label: Rustroom version
       description: Shown in About Rustroom
-      placeholder: "0.1.1"
+      placeholder: "0.1.2"
     validations:
       required: true
   - type: dropdown
