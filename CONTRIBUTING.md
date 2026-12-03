@@ -199,7 +199,8 @@ once their secrets exist — the first listing of each is by hand: `packaging/wi
 The Store's package is an artifact of the same run, `windows-store`, never a release asset: the Store signs it, and
 only Partner Center takes it. ⚠ It declares the restricted capability `unvirtualizedResources`, so that it shares the
 installer's catalog and settings (`packaging/windows/AppxManifest.xml` says why); Microsoft meant that capability for
-certain games, and certification may refuse it.
+certain games, and certification may refuse it. ⚠ It refused it once (2026-12): it asked for an expanded reason and
+a support contact or website that is not on GitHub.
 
 The first submission, once:
 
@@ -211,20 +212,21 @@ The first submission, once:
    workflow says so and makes no package.
 4. Run the release workflow (the tag, or Actions → Release → Run workflow) and download its `windows-store` artifact.
 5. In the submission: **Packages** — the `.msix`; **Pricing** — free; **Properties** — Photo & video, the privacy
-   policy `https://github.com/wladiKrin/rustroom/blob/main/PRIVACY.md`; **Age ratings** — the questionnaire;
+   policy `https://github.com/wladiKrin/rustroom/blob/main/PRIVACY.md`, and under **Support info** → *Use different
+   details for this app* a support contact that is not a GitHub link (certification refuses GitHub there);
+   **Age ratings** — the questionnaire;
    **Store listing** — the description and screenshots; **Submission options** — the two restricted capabilities,
    each with its reason (drafts below, to edit).
 6. Every later release: that run's `windows-store` artifact, uploaded as a new submission.
 
-Draft reasons for the restricted capabilities:
+The reasons for the restricted capabilities (⚠ each field takes at most 500 characters):
 
 - **runFullTrust** — Rustroom is a desktop photo editor, also distributed as an ordinary Windows installer. It opens
   RAW photos from any folder, memory card or network drive the user picks, writes each photo's edits and metadata in
   files beside it, exports to folders the user chooses and drives the GPU for its editing pipeline — the access of
   a classic desktop app. It is open source (GPL-3.0-or-later): https://github.com/wladiKrin/rustroom
-- **unvirtualizedResources** — Rustroom keeps the user's catalog (a database of their photo library with every edit,
-  rating, keyword and collection) and its previews in `%LOCALAPPDATA%\rustroom`, and its settings and presets in
-  `%APPDATA%\rustroom`. The same app is also distributed as an ordinary installer, and users move between the
-  two. Virtualized, the Store version would start with an empty catalog, and uninstalling it would delete the
-  user's catalog and years of edits with it. The package excludes exactly those two folders from virtualization
-  (flexible virtualization's `ExcludedDirectories`) and nothing else.
+- **unvirtualizedResources** (the text resubmitted after the refusal) — Rustroom is an open-source RAW photo editor
+  whose users already run it from a classic installer. Its catalog (every edit, rating and keyword they have made)
+  and its previews live in %LOCALAPPDATA%\rustroom, its settings in %APPDATA%\rustroom. Virtualized, a user moving to
+  the Store version would find an empty library, two diverging catalogs, and lose everything on uninstall. We use
+  flexible virtualization's ExcludedDirectories for exactly these two folders and nothing else.

@@ -193,6 +193,22 @@ measured, what it retracted, and which sabotages its tests failed to catch.
 - [Three bugs from the first hour of real use (2026-08-12), and the two interesting ones are mine](#three-bugs-from-the-first-hour-of-real-use-2026-08-12-and-the-two-interesting-ones-are-mine)
 - [Filmstrip fixes (2026-08-10) — a layout bug and a loading bug, reported together, unrelated underneath](#filmstrip-fixes-2026-08-10-a-layout-bug-and-a-loading-bug-reported-together-unrelated-underneath)
 
+### 2026-12-03 — The Store refused `unvirtualizedResources` once; resubmitted (branch `store-resubmission`)
+
+`v0.1.2` was published by the author on 2026-11-30 and the AppImage catalog's `/retest` passed
+(AppImage/appimage.github.io#12882, awaiting a maintainer). Partner Center's certification then denied the
+restricted capability `unvirtualizedResources`: it wanted a new or expanded justification, and a support contact or
+developer website that is **not a GitHub link**. The author chose to ask once more — a dedicated support contact under
+Properties → Support info, the expanded reason now in `CONTRIBUTING.md` §6 — and resubmitted 2026-12-03 with
+`v0.1.2`'s package. ⚠ The reason field takes at most **500 characters**; the first draft was longer and had been
+shortened by hand. ⚠ If certification refuses again, the Store is parked (the author's call): the installer, winget
+and Chocolatey stay. Not yet raised by Microsoft, but the same rule could reach it: the privacy policy's link is on
+GitHub too.
+
+Chocolatey's push of `0.1.2` got a 403 while `0.1.1`, the package's first version, is still in moderation; the plan is
+to re-run the `v0.1.2` Publish run's chocolatey job once `0.1.1` is approved. winget's first listing
+(microsoft/winget-pkgs#489500) still awaits a moderator; `WINGET_TOKEN` only after it merges.
+
 ### 2026-11-30 — The AppImage bundles xkbcommon (branch `appimage-xkbcommon`)
 
 - **Found by the AppImage catalog's test** (AppImage/appimage.github.io#12882, on `v0.1.1`): "Library
