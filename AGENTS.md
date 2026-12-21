@@ -145,6 +145,10 @@ Only what stays true after a milestone closes belongs here; each story is in `do
   Development now happens on Linux and Windows too; a change to such a module is built on each before it merges.
 - ⚠⚠ The preview converts into a `color::Display` (a fixed space or a monitor's interned profile), chosen in ONE place,
   `Settings::effective_display` (the OS matching colour → sRGB); the GPU converts through `Display::gpu_table()` into the texture's own plane, the sRGB plane staying the histogram's; ⚠ a table's grid is spaced by a SQUARE ROOT, CPU and shader alike (evenly, a gamma-2.2 profile was 4.66 steps off).
+- ⚠ **egui-wgpu configures the window's surface at the window's size, unchecked** — past the device's
+  `max_texture_dimension_2d` wgpu panics, and another program can size a window there. On Windows the main window is
+  capped in `WM_WINDOWPOSCHANGING` (`window_limit`, 2026-12-21 — winit ignores a max inner size for an outside
+  `SetWindowPos`); a new OS window (viewport) needs `window_limit::install` too.
 - ⚠ Big data lives in `Catalog::library_dir` (`%LOCALAPPDATA%` on Windows, never Roaming). A package is built by its
   `packaging/<os>/` script (the release workflow only calls it); icons come from `rustroom.svg` via `render.py`; ⚠⚠ the installer's `AppId` never changes.
   ⚠⚠ The AppImage NEVER bundles the graphics stack (Vulkan, GL, Mesa, X, Wayland) — `packaging/linux/build.sh` stops on
