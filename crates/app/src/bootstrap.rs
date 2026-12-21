@@ -53,6 +53,9 @@ impl RustroomApp {
             .as_ref()
             .map(|s| s.device.limits().max_texture_dimension_2d as usize)
             .unwrap_or(8192);
+        // ⚠ The same device limit bounds the window's surface: a window another program sizes past it killed the app
+        // in `Surface::configure` (2026-12-21) — see `window_limit`.
+        rustroom_app::window_limit::install(window_handle, preview_max_side);
         let ctx2 = ctx.clone();
         let preset_store = PresetStore::user_default();
         let preset_list = preset_store.list();

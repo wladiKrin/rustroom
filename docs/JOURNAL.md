@@ -193,6 +193,37 @@ measured, what it retracted, and which sabotages its tests failed to catch.
 - [Three bugs from the first hour of real use (2026-08-12), and the two interesting ones are mine](#three-bugs-from-the-first-hour-of-real-use-2026-08-12-and-the-two-interesting-ones-are-mine)
 - [Filmstrip fixes (2026-08-10) — a layout bug and a loading bug, reported together, unrelated underneath](#filmstrip-fixes-2026-08-10-a-layout-bug-and-a-loading-bug-reported-together-unrelated-underneath)
 
+### 2026-12-21 — Another program sizing the window past the GPU no longer kills the app (branch `fix-outside-resize-crash`)
+
+- **Seen** taking the Store screenshots (Windows 11, 2560×1440 at 100 %, `v0.1.2`): a PowerShell script's
+  `SetWindowPos` on the main window killed the app twice (exit 101) in wgpu's `Surface::configure` — "Requested was
+  (1918, 65496), maximum extent for either dimension is 8192".
+- **The size was the script's own, and then nobody checked it.** PowerShell's variable names ignore case, so
+  `$h = <the window handle>` overwrote the `$H` height parameter: the window was asked for a height of about a million,
+  Windows made it 65535 (its ceiling) and the client 65496 — not −40 wrapped to 16 bits, as first guessed; both give
+  65496. Reproduced on purpose: `SetWindowPos(1934 × 1115200)` gives the same panic and the same numbers, while the sane
+  `1934 × 1087` never crashes. winit reports the real size; **egui-wgpu 0.35 configures the surface at the window's size
+  unchecked against the device's `max_texture_dimension_2d`** (`Painter::on_window_resized` → `configure_surface`). A
+  legitimate window can get there too: one stretched across three 4K monitors (11,520 px), as FancyZones' spanned zones
+  do through `SetWindowPos`.
+- **A maximum inner size would not have guarded Windows:** winit 0.30.13 answers `WM_WINDOWPOSCHANGING` itself and
+  never calls `DefWindowProc`, which is where Windows applies `WM_GETMINMAXINFO`'s limits to a `SetWindowPos`. Measured
+  with a probe: a 900×700 `max_inner_size`, then an outside `SetWindowPos(1934 × 1087)` — a 1918×1048 window.
+- **The fix, `rustroom_app::window_limit`:** at startup (`bootstrap.rs`) the main window is subclassed
+  (`SetWindowSubclass` — `comctl32`'s system 5.82 copy, the one the app loads, exports it by name) and
+  `WM_WINDOWPOSCHANGING`'s size capped, after winit's own handling, at the egui device's limit (the same
+  `preview_max_side`). The OUTER size is capped, so the client stays a frame's width under it. A no-op off Windows.
+- **Seen in the release build:** 1934×1115200 → 1934×8192 (client 1918×8153), 70000×70000 → 8192×8192, then 1934×1087
+  back to a 1918×1048 client; the app kept running and responding, nothing on stderr.
+- **Tests:** `capped` (four cases), and `the_subclass_caps_a_resize_from_outside` on a real, never-shown window whose
+  own subclass swallows `WM_WINDOWPOSCHANGING` the way winit does — the control first (3000×2000 goes through whole),
+  then 1000×1000 with the cap. Sabotaged (the subclass leaves `cx`/`cy` alone): it fails, `(3000, 2000)` against
+  `(1000, 1000)`.
+- **Upstream:** no egui issue found for it; Zed fixed the same panic in its own wgpu renderer (zed#50329: the surface
+  clamped, the window's maximum set from the same limit). Not reported from here.
+- **Not done:** Linux and macOS have no cap. winit honours a maximum inner size there through the window manager, but
+  nothing sets one; whether `xdotool windowsize` can reach the panic on X11 is untested.
+
 ### 2026-12-03 — The Store refused `unvirtualizedResources` once; resubmitted (branch `store-resubmission`)
 
 `v0.1.2` was published by the author on 2026-11-30 and the AppImage catalog's `/retest` passed
