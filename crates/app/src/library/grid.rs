@@ -85,11 +85,12 @@ pub(super) fn panel(
 
     // Keyboard: arrows move the selection, Enter opens it.
     //
-    // ⚠⚠ **Suppressed while anything has keyboard focus.** With a name being edited, arrow
+    // ⚠⚠ **Suppressed while a text field has the keyboard.** With a name being edited, arrow
     // keys must move the cursor inside the field and Enter must commit — not step to the next
-    // photo and open it. This is the same gate the filmstrip's arrow navigation already uses,
-    // and it was simply missing here.
-    let typing = ui.ctx().memory(|m| m.focused().is_some());
+    // photo and open it. ⚠ `keyboard_owner::typing`, never the live focus: the rail and the top
+    // bar are drawn first, and a field gives the keyboard up on Enter while it is drawn — so the
+    // Enter that created a collection also opened Develop (2026-12-21).
+    let typing = crate::keyboard_owner::typing(ui.ctx());
     // ⚠ Hoisted above the keyboard block because a vertical arrow steps by a *row*, and a row
     // is `cols` wide. It was computed further down, next to the layout that also needs it —
     // one value, read twice, rather than two derivations that could disagree about the shape

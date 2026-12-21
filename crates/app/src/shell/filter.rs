@@ -241,10 +241,11 @@ pub(super) fn mark_filter_label(f: &rustroom_app::library_filter::LibraryFilter)
 /// ⚠ Matches `entries::shown_name`, so what you search is what the caption shows — including a
 /// copy's own name.
 ///
-/// ⚠ **Needs no new keyboard work, and that is checked rather than assumed.** The Library's bare
-/// culling keys (`0`–`9`, `p`, `x`, `u`), its arrow navigation and `pressed_command` are all
-/// already gated on `memory().focused()`, which is exactly the gate a text field needs. Escape is
-/// added so the keyboard is recoverable without the mouse.
+/// ⚠ **Needs no keyboard work of its own.** The Library's bare culling keys (`0`–`9`, `p`, `x`,
+/// `u`), its arrow navigation, Enter, Escape and `pressed_command` are all gated on
+/// `keyboard_owner::typing`, which is exactly the gate a text field needs — and the one that keeps
+/// the Enter or Escape that leaves this field from reaching the view drawn after it (2026-12-21).
+/// Escape leaves it, so the keyboard is recoverable without the mouse.
 pub(super) fn search_field(app: &mut RustroomApp, ui: &mut egui::Ui, width: f32) {
     if app.library.is_none() {
         return;

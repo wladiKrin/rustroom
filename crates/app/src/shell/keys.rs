@@ -7,8 +7,8 @@ use rustroom_app::menu::Command;
 /// Turn this frame's key presses into a command, using the menu model as the single source of
 /// truth for which chord means what.
 ///
-/// ⚠ Gated on nothing having keyboard focus — the rule arrow navigation and the rail already
-/// follow. Without it, typing "d" into the Save-preset name field jumps to Develop.
+/// ⚠ Gated on no text field having the keyboard (`keyboard_owner::typing`) — the rule every view's
+/// keys follow. Without it, typing "d" into the Save-preset name field jumps to Develop.
 ///
 /// ⚠ **Not used for ⌘C / ⌘V.** `egui-winit` matches the clipboard chords first and pushes
 /// `Event::Copy` / `Event::Paste` *instead of* a `Key` event, so `key_pressed(Key::C)` can
@@ -18,7 +18,7 @@ pub(crate) fn pressed_command(
     ctx: &egui::Context,
     overrides: &[rustroom_app::shortcuts::Rebinding],
 ) -> Option<Command> {
-    if ctx.memory(|m| m.focused()).is_some() {
+    if crate::keyboard_owner::typing(ctx) {
         return None;
     }
     let mut hit = None;

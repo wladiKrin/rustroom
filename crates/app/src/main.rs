@@ -66,6 +66,7 @@ mod immich_flow;
 mod immich_panel;
 mod import_flow;
 mod interaction;
+mod keyboard_owner;
 mod keyword_field;
 mod keyword_ops;
 mod keyword_rows;
