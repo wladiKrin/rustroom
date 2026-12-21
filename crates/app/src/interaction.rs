@@ -40,7 +40,7 @@ const CULLING_KEYS: [(char, egui::Key); 13] = [
 /// ⚠ The physical key is the same either way — `Key::X` is `Key::X` — so allowing Shift changes
 /// no other binding.
 ///
-/// ⚠ The caller must still gate on `memory().focused()` — this reads raw key state and knows
+/// ⚠ The caller must still gate on `keyboard_owner::typing` — this reads raw key state and knows
 /// nothing about the search field or the rename field a digit might be typed into.
 pub(crate) fn culling_key(i: &egui::InputState) -> Option<rustroom_app::marks::MarkAction> {
     if i.modifiers.command || i.modifiers.ctrl || i.modifiers.alt {
@@ -151,7 +151,7 @@ impl RustroomApp {
     /// ←/→ move to the previous/next photo in the loaded folder — but only when no egui
     /// widget has keyboard focus, so arrows still fine-tune a focused slider.
     pub(crate) fn handle_develop_arrows(&mut self, ctx: &egui::Context) {
-        if ctx.memory(|m| m.focused().is_some()) {
+        if crate::keyboard_owner::typing(ctx) {
             return;
         }
         let forward = ctx.input(|i| {
@@ -195,7 +195,7 @@ impl RustroomApp {
     pub(crate) fn handle_develop_culling(&mut self, ctx: &egui::Context) {
         if self.view != crate::AppView::Develop
             || !matches!(self.modal, crate::modals::Modal::None)
-            || ctx.memory(|m| m.focused().is_some())
+            || crate::keyboard_owner::typing(ctx)
         {
             return;
         }

@@ -193,6 +193,36 @@ measured, what it retracted, and which sabotages its tests failed to catch.
 - [Three bugs from the first hour of real use (2026-08-12), and the two interesting ones are mine](#three-bugs-from-the-first-hour-of-real-use-2026-08-12-and-the-two-interesting-ones-are-mine)
 - [Filmstrip fixes (2026-08-10) — a layout bug and a loading bug, reported together, unrelated underneath](#filmstrip-fixes-2026-08-10-a-layout-bug-and-a-loading-bug-reported-together-unrelated-underneath)
 
+### 2026-12-21 — A key that leaves a Library text field is the field's (branch `rail-field-keys`)
+
+- **Reported 2026-12-21 (Windows, `v0.1.2`, twice while building the Store screenshots' demo Library):** Enter in
+  the rail's "New collection" created the collection AND opened the selected photo in Develop. A singleline
+  `TextEdit` gives up the keyboard on Enter *while it is drawn* and does not consume the key; the grid, Survey and
+  Compare gated their keys on `memory().focused()` read live, and are drawn after the rail and the top bar. Every
+  field drawn before them leaked — New collection, Save this view, the keyword field when EMPTY (with text it takes
+  the keyboard back after tagging, so it never leaked), the search field: the grid and Survey opened Develop,
+  Compare moved its border. egui also drops the keyboard on Escape in `begin_pass`, before the app draws anything,
+  so an Escape that left a field cut the grid's selection to the active photo and sent Survey and Compare back to
+  the grid. The Map's location field never leaked: nothing drawn after it reads Enter.
+- **The fix, one gate:** `keyboard_owner` — `note`, last in every frame, records which widget holds the keyboard;
+  `typing` is "a widget has it now, or the noted one still counted as focused when this frame began" (egui's
+  `had_focus_last_frame`, so a field that disappeared swallows nothing). Every key-PRESS gate reads it: the grid,
+  Survey, Compare, `pressed_command`, Develop's arrows and culling. The Space-to-pan gates (a HELD key) keep the
+  live focus. ⚠ Not a key consumed per field: the keyword field, the search field and the top bar's rename each
+  let go by a different path, and a list of fields is the guard that stops guarding when the list grows.
+- **Letters:** a name full of shortcut keys (`D`, `G`, `C`, `N`, a digit, `P`, `X`) typed into a focused field fires
+  nothing, before the fix as after — the gate held there. The same session's "a typed name acted as grid
+  shortcuts" is most likely typing after an Enter had already left the field, where nothing is focused and the
+  shortcuts are right; not reproduced as a leak.
+- **Tests:** `shell::field_keys_tests` drives the app's WHOLE frame — `eframe::App::ui` with eframe's
+  `Frame::_new_kittest()`, the first test here to — finding each field by its hint; `keyboard_owner`'s own two
+  tests run Enter and Escape and a vanishing field. Sabotages, each failing its tests: the code before the fix (six
+  of eight, including Survey and Compare run alone), `note` removed (the same six), the gate never typing (the
+  letters test: the selection moved), the frame-start half dropped, egui's cross-check dropped. Gate on Windows:
+  4,826 passed, 32 ignored.
+- Seen in passing, not fixed: the search field's own Escape branch (`escaped && r.has_focus()`) can never run —
+  egui has already dropped the focus by then.
+
 ### 2026-12-03 — The Store refused `unvirtualizedResources` once; resubmitted (branch `store-resubmission`)
 
 `v0.1.2` was published by the author on 2026-11-30 and the AppImage catalog's `/retest` passed

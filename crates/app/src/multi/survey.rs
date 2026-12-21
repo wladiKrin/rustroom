@@ -114,10 +114,10 @@ pub fn show(app: &mut RustroomApp, ui: &mut egui::Ui, ctx: &egui::Context) {
 
         // ── Keyboard ─────────────────────────────────────────────────────────────────────
         //
-        // ⚠ The `memory().focused()` gate the Library's own keys use — the search field is on
+        // ⚠ The `keyboard_owner::typing` gate the Library's own keys use — the search field is on
         // screen here too.
         let focused = lib.selection.active();
-        let typing = ui.ctx().memory(|m| m.focused().is_some());
+        let typing = crate::keyboard_owner::typing(ui.ctx());
 
         // ── Layout ───────────────────────────────────────────────────────────────────────
         let spacing = ui.spacing().item_spacing.x;

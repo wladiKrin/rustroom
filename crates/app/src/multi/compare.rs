@@ -209,10 +209,10 @@ pub fn show(app: &mut RustroomApp, ui: &mut egui::Ui, ctx: &egui::Context) {
 
         // ── Keyboard ─────────────────────────────────────────────────────────────────────
         //
-        // ⚠⚠ Behind the **same** `memory().focused()` gate the grid's keys use, and that is not
+        // ⚠⚠ Behind the **same** `keyboard_owner::typing` gate the grid's keys use, and that is not
         // optional: the Library's search field is on screen in this view too, and a `3` typed
-        // into it must not rate a photograph.
-        let typing = ui.ctx().memory(|m| m.focused().is_some());
+        // into it must not rate a photograph — nor the Enter that leaves it move the border.
+        let typing = crate::keyboard_owner::typing(ui.ctx());
         ui.input(|i| {
             if typing {
                 return;

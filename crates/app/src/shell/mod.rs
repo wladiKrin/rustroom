@@ -4,6 +4,8 @@
 //! so unlike every other move in this refactor, `self` stays `self` and the body is verbatim.
 
 mod centre_info;
+#[cfg(test)]
+mod field_keys_tests;
 mod filter;
 pub(crate) mod keys;
 mod landing;
@@ -68,6 +70,9 @@ impl eframe::App for RustroomApp {
         // A keyword, collection, smart-collection or date view follows the catalog. ⚠ Last, after
         // everything this frame could write — the panels apply their clicks after drawing.
         self.pump_source_membership(&ctx);
+        // ⚠ Last of all: which widget holds the keyboard as the frame ends is what the next frame's
+        // views ask, so a key that makes a field let go is still the field's (`keyboard_owner`).
+        crate::keyboard_owner::note(&ctx);
     }
 }
 
